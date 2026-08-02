@@ -1,0 +1,21 @@
+{
+  "name": "image-cloud-client",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "@vitejs/plugin-vue": "^6.0.8",
+    "axios": "^1.19.0",
+    "lucide-vue-next": "^1.0.0",
+    "tailwindcss": "^4.3.3",
+    "vite": "^8.2.0",
+    "vue": "^3.5.40",
+    "vue-sonner": "^2.0.9"
+  }
+}
