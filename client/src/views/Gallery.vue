@@ -19,137 +19,18 @@
 // 3. Cuando se elimina una imagen, se actualiza la lista localmente
 // ============================================================
 
-import { ref, onMounted } from 'vue';
+import { onMounted } from 'vue';
 import ImageUploader from '../components/ImageUploader.vue';
-import { getImages, deleteImage } from '../services/imageService.js';
-import { toast } from 'vue-sonner';
+import { useImages } from '../composables/useImages.js';
+import { formatSize, formatDate } from '../utils/formatters.js';
 
-// ============================================================
-// Estado reactivo
-// ============================================================
+// Inicializamos el composable que maneja el estado y la lógica
+const { images, isLoading, loadImages, handleDelete } = useImages();
 
-// images: array de objetos de imagen que vienen del backend
-// Cada objeto tiene: id, name, url, public_id, size, mime_type, created_at
-const images = ref([]);
-
-// isLoading: controla el estado de carga inicial
-// Cuando es true, se muestra un spinner en lugar de la galería
-const isLoading = ref(true);
-
-// ============================================================
-// Funciones de carga de datos
-// ============================================================
-
-/**
- * Carga todas las imágenes desde el backend.
- *
- * Se ejecuta:
- * 1. Cuando el componente se monta (onMounted)
- * 2. Después de subir una imagen exitosamente
- *
- * Flujo:
- * 1. Muestra el spinner de carga
- * 2. Hace GET /api/images
- * 3. Actualiza el array images con los datos recibidos
- * 4. Oculta el spinner
- */
-const loadImages = async () => {
-  isLoading.value = true;
-
-  try {
-    const response = await getImages();
-    images.value = response.data.data;
-  } catch (error) {
-    // Si el backend no está corriendo o hay un error, mostramos un mensaje claro
-    toast.error('Error al cargar las imágenes. Verifica que el servidor esté activo.');
-    console.error('Error loading images:', error);
-  } finally {
-    // Finally se ejecuta siempre, asegurándonos de que el spinner se oculte
-    isLoading.value = false;
-  }
-};
-
-// ============================================================
-// Funciones de eliminación
-// ============================================================
-
-/**
- * Elimina una imagen después de confirmación del usuario.
- *
- * ¿Por qué usamos window.confirm() en vez de un modal personalizado?
- * - Para un portfolio/demo, confirm() es suficiente y no agrega dependencias
- * - En producción, se usaría un modal de confirmación (shadcn-vue Dialog)
- *
- * Flujo:
- * 1. Muestra confirmación al usuario
- * 2. Si confirma, envía DELETE /api/images/:id
- * 3. Elimina la imagen del array local (sin recargar todo)
- * 4. Muestra notificación de éxito
- *
- * @param {string} id - UUID de la imagen a eliminar
- */
-const handleDelete = async (id) => {
-  // Confirmación antes de eliminar
-  const confirmed = window.confirm('¿Estás seguro de que quieres eliminar esta imagen?');
-  if (!confirmed) return;
-
-  try {
-    await deleteImage(id);
-
-    // Actualización optimista: eliminamos la imagen del array local
-    // en vez de recargar toda la lista. Esto es más rápido y eficiente.
-    // Si la eliminación fallara en el servidor, el usuario vería la imagen
-    // desaparecer y luego reaparecer al recargar.
-    images.value = images.value.filter((img) => img.id !== id);
-
-    toast.success('Imagen eliminada correctamente');
-  } catch (error) {
-    toast.error('Error al eliminar la imagen');
-    console.error('Error deleting image:', error);
-  }
-};
-
-// ============================================================
-// Ciclo de vida
-// ============================================================
-
-// onMounted: se ejecuta cuando el componente se monta en el DOM
-// Es el equivalente a componentDidMount() en React
-// Aquí cargamos las imágenes iniciales
+// Cargamos las imágenes al montar el componente
 onMounted(() => {
   loadImages();
 });
-
-/**
- * Formatea el tamaño de archivo de bytes a una unidad legible.
- *
- * @param {number} bytes - Tamaño en bytes
- * @returns {string} - Tamaño formateado (ej: "2.3 MB", "450 KB")
- */
-const formatSize = (bytes) => {
-  if (bytes === 0) return '0 Bytes';
-  const k = 1024;
-  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-};
-
-/**
- * Formatea una fecha ISO a formato legible en español.
- *
- * @param {string} dateStr - Fecha en formato ISO (viene de Supabase)
- * @returns {string} - Fecha formateada (ej: "2 ago 2026, 14:30")
- */
-const formatDate = (dateStr) => {
-  const date = new Date(dateStr);
-  return date.toLocaleDateString('es-ES', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-};
 </script>
 
 <template>

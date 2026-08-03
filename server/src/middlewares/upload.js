@@ -17,18 +17,19 @@
 // ============================================================
 
 import multer from 'multer';
+import { MAX_FILE_SIZE_BYTES } from '../config/constants.js';
 
 // Configuración de Multer con almacenamiento en memoria
 // El archivo se guardará como req.file.buffer (Buffer de Node.js)
 const storage = multer.memoryStorage();
 
 // Multer con configuración básica
-// limits.fileSize: 5MB máximo por archivo
+// limits.fileSize se toma de constants.js
 // El filtro de formatos se valida por separado en el middleware validateImage
 const upload = multer({
   storage,
   limits: {
-    fileSize: 5 * 1024 * 1024, // 5 megabytes en bytes
+    fileSize: MAX_FILE_SIZE_BYTES,
   },
 });
 

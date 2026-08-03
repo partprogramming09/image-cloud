@@ -14,19 +14,7 @@
 // 2. Extensión: debe terminar en .jpg, .jpeg, .png o .webp
 // ============================================================
 
-// Format MIME types que aceptamos
-// ¿Por qué estos tres? Son los formatos web más estándares:
-// - JPEG: amplio soporte, buena compresión para fotos
-// - PNG: transparencia, ideal para gráficos
-// - WebP: formato moderno, mejor compresión, soportado por todos los navegadores actuales
-const ALLOWED_MIME_TYPES = [
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-];
-
-// Extensiones de archivo válidas (sin punto)
-const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
+import { ALLOWED_MIME_TYPES, ALLOWED_EXTENSIONS } from '../config/constants.js';
 
 /**
  * Middleware que valida el archivo subido antes de procesarlo.

@@ -26,6 +26,8 @@
 import { ref } from 'vue';
 import { uploadImage } from '../services/imageService.js';
 import { toast } from 'vue-sonner';
+import { MAX_SIZE_MB } from '../config/constants.js';
+import { isValidType, isValidSize } from '../utils/validators.js';
 
 // Props: el componente padre puede pasarle eventos personalizados
 const emit = defineEmits(['upload-success']);
@@ -41,38 +43,6 @@ const isDragging = ref(false);
 // isUploading: controla el estado de carga durante la subida
 // Cuando es true, se muestra spinner y se deshabilita el botón
 const isUploading = ref(false);
-
-// ============================================================
-// Constantes de validación
-// ============================================================
-
-// Formatos MIME aceptados
-// Deben coincidir con ALLOWED_MIME_TYPES del backend
-const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-
-// Tamaño máximo en megabytes
-// Debe coincidir con limits.fileSize del backend (5MB)
-const MAX_SIZE_MB = 5;
-
-// ============================================================
-// Funciones de validación en cliente
-// ============================================================
-
-/**
- * Valida que el archivo sea de un formato aceptado.
- *
- * @param {File} file - Archivo a validar
- * @returns {boolean} - true si el formato es válido
- */
-const isValidType = (file) => ACCEPTED_TYPES.includes(file.type);
-
-/**
- * Valida que el archivo no exceda el tamaño máximo.
- *
- * @param {File} file - Archivo a validar
- * @returns {boolean} - true si el peso es válido
- */
-const isValidSize = (file) => file.size <= MAX_SIZE_MB * 1024 * 1024;
 
 // ============================================================
 // Manejadores de eventos de Drag & Drop
